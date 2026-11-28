@@ -179,6 +179,7 @@ input[type=file] { display: none; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
 .legend i.bar { width: 18px; border-radius: 999px; }
+.legend i.vline { width: 4px; height: 14px; border-radius: 999px; }
 .tl { background: var(--surface); border-radius: 24px; padding: 14px 16px; overflow-x: auto; box-shadow: var(--shadow); }
 .tl-inner { min-width: 560px; display: grid; gap: 4px; }
 .tl-row { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 10px; }
@@ -189,7 +190,7 @@ input[type=file] { display: none; }
 .tl-track .out { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 8px); border-radius: 999px; }
 .tl-track .sl { position: absolute; top: 6px; bottom: 6px; background: linear-gradient(90deg, var(--sleep), color-mix(in srgb, var(--sleep) 70%, var(--accent))); border-radius: 999px; }
 .tl-track .ev { position: absolute; transform: translateX(-50%); border-radius: 50%; }
-.tl-track .ev.feed { top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--feed); box-shadow: 0 0 0 2px var(--surface); z-index: 2; }
+.tl-track .ev.feed { top: 2px; bottom: 2px; width: 4px; border-radius: 999px; background: var(--feed); box-shadow: 0 0 0 1.5px var(--surface); z-index: 2; }
 .tl-track .ev.pee { width: 7px; height: 7px; bottom: 1px; background: var(--pee); }
 .tl-track .ev.poop { width: 8px; height: 8px; top: 0; background: var(--poop); }
 .tl-track .ev.misc { width: 5px; height: 5px; top: 50%; margin-top: -2.5px; background: var(--other); }
@@ -298,7 +299,7 @@ footer { color: var(--muted); font-size: .76rem; display: grid; gap: 4px; font-w
       <h2><span class="ic" aria-hidden="true">🌈</span>タイムライン</h2>
       <div class="legend">
         <span><i class="bar" style="background:var(--sleep)"></i>ねんね</span>
-        <span><i style="background:var(--feed)"></i>授乳・ミルク</span>
+        <span><i class="vline" style="background:var(--feed)"></i>授乳・ミルク</span>
         <span><i style="background:var(--pee)"></i>おしっこ</span>
         <span><i style="background:var(--poop)"></i>うんち</span>
         <span><i style="background:var(--other)"></i>その他</span>
