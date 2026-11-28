@@ -6,136 +6,193 @@
 <title>ぴよログ ダッシュボード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
-/* Layout: 状態 → いま → 直近24時間 → 日ごとのタイムライン → 日別集計 → 計測・最近の記録。上ほど要約、下ほど詳細。 */
+/* Layout: あいさつ → いま（色つきカード）→ 直近24時間（まるいバブル）→ タイムライン → 日別 → 体重 → 計測・記録。カテゴリごとに色とアイコンを固定。 */
 :root {
-  --bg: #f3f5fa;
+  --bg: #f3f5ff;
+  --dot: #dfe3fb;
   --surface: #ffffff;
-  --ink: #1c2333;
-  --muted: #5d6880;
-  --line: #dde2ec;
-  --accent: #3b4a9c;
-  --sleep: #7083d6;
-  --feed: #e0a11b;
-  --pee: #3aa7d3;
-  --poop: #946338;
-  --other: #a3abbd;
-  --good: #2f8a5b;
-  --warn: #b5651d;
-  --bad: #c0392b;
-  --font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif;
-  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --ink: #2b2950;
+  --muted: #6c6a92;
+  --line: #e5e4f5;
+  --accent: #6f5cf2;
+  --on-accent: #ffffff;
+  --feed: #f5a300; --feed-bg: #fff1cf;
+  --sleep: #6f82f7; --sleep-bg: #e7eaff;
+  --pee: #29b5dc; --pee-bg: #dcf5fc;
+  --poop: #a8713f; --poop-bg: #f5e9dc;
+  --good: #2fb36f; --good-bg: #dcf5e7;
+  --other: #aeaac8; --other-bg: #efeef7;
+  --warn: #e07b16; --bad: #d9453a;
+  --chip-bg: rgba(255,255,255,.7);
+  --shadow: 0 2px 0 rgba(43,41,80,.06), 0 8px 24px -12px rgba(43,41,80,.18);
+  --font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", sans-serif;
+  --font-body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #11141c; --surface: #191e2a; --ink: #e7ebf3; --muted: #9aa3b7; --line: #293043;
-    --accent: #9aa8f2; --sleep: #8d9df0; --feed: #f0bd45; --pee: #66c6ea; --poop: #c4925f; --other: #6d7690;
-    --good: #5cc48a; --warn: #e5a057; --bad: #ef7a6c; color-scheme: dark;
+    --bg: #15163a; --dot: #22245a; --surface: #1f2150; --ink: #f2f0ff; --muted: #aaa7d6; --line: #303369;
+    --accent: #a596ff; --on-accent: #15163a;
+    --feed: #ffc145; --feed-bg: #3b3020; --sleep: #97a5ff; --sleep-bg: #282d66;
+    --pee: #5fd0f0; --pee-bg: #183e50; --poop: #d39a66; --poop-bg: #3d2d22;
+    --good: #5fd894; --good-bg: #173d2c; --other: #7d7aa6; --other-bg: #2a2c5c;
+    --warn: #ffab5c; --bad: #ff7a6e; --chip-bg: rgba(31,33,80,.75);
+    --shadow: 0 2px 0 rgba(0,0,0,.2), 0 10px 26px -14px rgba(0,0,0,.6);
+    color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #11141c; --surface: #191e2a; --ink: #e7ebf3; --muted: #9aa3b7; --line: #293043;
-  --accent: #9aa8f2; --sleep: #8d9df0; --feed: #f0bd45; --pee: #66c6ea; --poop: #c4925f; --other: #6d7690;
-  --good: #5cc48a; --warn: #e5a057; --bad: #ef7a6c; color-scheme: dark;
+  --bg: #15163a; --dot: #22245a; --surface: #1f2150; --ink: #f2f0ff; --muted: #aaa7d6; --line: #303369;
+  --accent: #a596ff; --on-accent: #15163a;
+  --feed: #ffc145; --feed-bg: #3b3020; --sleep: #97a5ff; --sleep-bg: #282d66;
+  --pee: #5fd0f0; --pee-bg: #183e50; --poop: #d39a66; --poop-bg: #3d2d22;
+  --good: #5fd894; --good-bg: #173d2c; --other: #7d7aa6; --other-bg: #2a2c5c;
+  --warn: #ffab5c; --bad: #ff7a6e; --chip-bg: rgba(31,33,80,.75);
+  --shadow: 0 2px 0 rgba(0,0,0,.2), 0 10px 26px -14px rgba(0,0,0,.6);
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--bg); color: var(--ink);
-  font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  margin: 0; color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1.4px, transparent 1.6px);
+  background-size: 22px 22px;
+  font-family: var(--font-body); font-size: 15px; line-height: 1.65; font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .wrap {
   max-width: 1080px; margin: 0 auto;
-  padding-block: 20px 48px;
+  padding-block: 18px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 28px;
+  display: grid; gap: 30px;
 }
 h1, h2 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; }
-h1 { font-size: 1.45rem; letter-spacing: .02em; }
-h2 { font-size: 1.05rem; }
+h1 { font-size: .95rem; color: var(--muted); letter-spacing: .06em; }
+h2 { font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+h2 .ic { font-size: 1.15rem; }
 .section { display: grid; gap: 12px; min-width: 0; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.sub { color: var(--muted); font-size: .82rem; }
+.sub { color: var(--muted); font-size: .8rem; }
 button, .btn {
-  font: inherit; font-size: .88rem; cursor: pointer; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-  padding: 6px 14px; min-height: 36px;
+  font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; border-radius: 999px;
+  border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+  padding: 6px 16px; min-height: 38px; display: inline-flex; align-items: center; gap: 6px;
+  transition: transform .15s ease, border-color .15s ease;
 }
-button:hover { border-color: var(--accent); }
-button:focus-visible, input:focus-visible, label.btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
-button:disabled { opacity: .5; cursor: default; }
+button:hover:not(:disabled), .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+button:active:not(:disabled) { transform: translateY(1px) scale(.97); }
+button:focus-visible, input:focus-visible, label.btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button:disabled { opacity: .45; cursor: default; }
 
 /* header */
-.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.hello { display: grid; gap: 2px; min-width: 0; }
+.hello-line { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.25; text-wrap: balance; }
+.hello-line .wave { display: inline-block; transform-origin: 70% 80%; }
 .top .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .chip {
-  display: inline-flex; align-items: center; gap: 6px; font-size: .8rem;
-  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--surface);
+  display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700;
+  padding: 4px 12px; border-radius: 999px; color: var(--muted); background: var(--chip-bg); border: 2px solid var(--line);
 }
-.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--other); }
+.chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--other); }
 .chip.ok::before { background: var(--good); }
 .chip.warn::before { background: var(--warn); }
 .chip.bad::before { background: var(--bad); }
-.notice { border: 1px solid var(--line); border-left: 4px solid var(--warn); background: var(--surface); padding: 10px 14px; border-radius: 8px; font-size: .9rem; }
-.notice.bad { border-left-color: var(--bad); }
+.notice { background: var(--surface); border: 2px dashed var(--warn); padding: 10px 16px; border-radius: 18px; font-size: .9rem; }
+.notice.bad { border-color: var(--bad); }
 
 /* settings */
-.settings { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px; }
-.settings label { font-weight: 500; font-size: .9rem; }
+.settings { background: var(--surface); border-radius: 24px; padding: 20px; display: grid; gap: 12px; box-shadow: var(--shadow); }
+.settings label { font-weight: 700; font-size: .92rem; }
 .url-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .url-row input {
-  flex: 1 1 280px; min-width: 0; font: inherit; font-size: .9rem; padding: 7px 10px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  flex: 1 1 260px; min-width: 0; font: inherit; font-size: .9rem; padding: 8px 14px; border-radius: 999px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink);
 }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.settings ul { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: .84rem; }
+.settings ul { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: .82rem; font-weight: 400; }
 input[type=file] { display: none; }
 
-/* now tiles */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 2px; align-content: start; min-width: 0; }
-.tile .label { font-size: .78rem; color: var(--muted); letter-spacing: .04em; display: flex; align-items: center; gap: 6px; }
-.tile .label i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.tile .big { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; line-height: 1.25; }
-.tile .big small { font-size: .9rem; font-weight: 500; margin-left: 2px; }
-.tile .detail { font-size: .84rem; color: var(--muted); }
-
-.tiles.wg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 640px) { .tiles.wg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.tile {
+  --tone: var(--other); --tone-bg: var(--other-bg);
+  position: relative; overflow: hidden;
+  background: var(--tone-bg); border-radius: 24px; padding: 16px 18px 16px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-content: start; min-width: 0;
+  box-shadow: var(--shadow);
+  transition: transform .2s cubic-bezier(.3,1.6,.5,1);
+}
+.tile:hover { transform: translateY(-3px) rotate(-.6deg); }
+.tile.tone-feed { --tone: var(--feed); --tone-bg: var(--feed-bg); }
+.tile.tone-sleep { --tone: var(--sleep); --tone-bg: var(--sleep-bg); }
+.tile.tone-poop { --tone: var(--poop); --tone-bg: var(--poop-bg); }
+.tile.tone-pee { --tone: var(--pee); --tone-bg: var(--pee-bg); }
+.tile.tone-good { --tone: var(--good); --tone-bg: var(--good-bg); }
+.tile .icon {
+  grid-row: span 3; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--surface); display: grid; place-items: center; font-size: 1.55rem; line-height: 1;
+  box-shadow: inset 0 0 0 3px var(--tone);
+}
+.tile .label { font-size: .8rem; color: var(--muted); font-weight: 700; letter-spacing: .03em; }
+.tile .big { font-family: var(--font-display); font-size: 1.85rem; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.tile .big small { font-size: .9rem; margin-left: 3px; }
+.tile .detail { font-size: .8rem; color: var(--muted); font-weight: 500; grid-column: 2; }
 .tile.na .big { color: var(--muted); }
+.tile .ring { position: absolute; right: 14px; top: 14px; width: 46px; height: 46px; }
+.tile .ring circle { fill: none; stroke-width: 6; }
+.tile .ring .track { stroke: var(--surface); }
+.tile .ring .prog { stroke: var(--tone); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.tile.with-ring { padding-right: 70px; }
+.tile .zzz { position: absolute; right: 16px; top: 10px; font-family: var(--font-display); font-weight: 700; color: var(--tone); pointer-events: none; }
+.tile .zzz span { display: inline-block; }
+.tile.sleeping { background: linear-gradient(160deg, var(--sleep-bg), var(--surface)); }
+.tiles.wg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles.wg .tile { grid-template-columns: minmax(0, 1fr); }
+.tiles.wg .tile .icon { display: none; }
+.tiles.wg .tile .detail { grid-column: 1; }
+@media (max-width: 680px) { .tiles.wg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* 24h totals */
-.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.total { padding: 12px 16px; border-right: 1px solid var(--line); min-width: 0; }
-.total:last-child { border-right: 0; }
-.total .k { font-size: .76rem; color: var(--muted); }
-.total .v { font-size: 1.25rem; font-weight: 700; font-family: var(--font-display); }
-.total .v small { font-size: .8rem; font-weight: 500; margin-left: 2px; }
+/* 24h bubbles */
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.total {
+  --tone: var(--other); --tone-bg: var(--other-bg);
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px;
+  background: var(--surface); box-shadow: var(--shadow); min-width: 0;
+}
+.total .ti { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--tone-bg); font-size: 1.15rem; }
+.total .k { font-size: .72rem; color: var(--muted); font-weight: 700; line-height: 1.3; }
+.total .v { font-size: 1.2rem; font-weight: 700; font-family: var(--font-display); line-height: 1.3; }
+.total .v small { font-size: .76rem; margin-left: 2px; }
+.total.tone-feed { --tone-bg: var(--feed-bg); }
+.total.tone-sleep { --tone-bg: var(--sleep-bg); }
+.total.tone-pee { --tone-bg: var(--pee-bg); }
+.total.tone-poop { --tone-bg: var(--poop-bg); }
 
 /* timeline */
-.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); font-weight: 700; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
-.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
-.tl { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; overflow-x: auto; }
-.tl-inner { min-width: 560px; display: grid; gap: 3px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.legend i.bar { width: 18px; border-radius: 999px; }
+.tl { background: var(--surface); border-radius: 24px; padding: 14px 16px; overflow-x: auto; box-shadow: var(--shadow); }
+.tl-inner { min-width: 560px; display: grid; gap: 4px; }
 .tl-row { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 10px; }
-.tl-day { font-size: .8rem; color: var(--muted); white-space: nowrap; }
-.tl-day.today { color: var(--ink); font-weight: 700; }
-.tl-track { position: relative; height: 30px; border-radius: 4px; background:
-  repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px calc(100% / 24)); }
-.tl-track .out { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 6px); opacity: .7; }
-.tl-track .sl { position: absolute; top: 5px; bottom: 5px; background: var(--sleep); border-radius: 3px; opacity: .85; }
-.tl-track .ev { position: absolute; transform: translateX(-50%); }
-.tl-track .ev.feed { top: 2px; bottom: 2px; width: 3px; background: var(--feed); border-radius: 2px; }
-.tl-track .ev.pee, .tl-track .ev.poop { width: 7px; height: 7px; border-radius: 50%; bottom: 0; }
-.tl-track .ev.pee { background: var(--pee); }
-.tl-track .ev.poop { background: var(--poop); bottom: auto; top: 0; }
-.tl-track .ev.misc { width: 5px; height: 5px; border-radius: 50%; background: var(--other); top: 50%; margin-top: -2.5px; }
+.tl-day { font-size: .8rem; color: var(--muted); white-space: nowrap; font-weight: 700; }
+.tl-day.today { color: var(--accent); }
+.tl-track { position: relative; height: 30px; border-radius: 999px; background:
+  repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px calc(100% / 4)), var(--bg); }
+.tl-track .out { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 8px); border-radius: 999px; }
+.tl-track .sl { position: absolute; top: 6px; bottom: 6px; background: linear-gradient(90deg, var(--sleep), color-mix(in srgb, var(--sleep) 70%, var(--accent))); border-radius: 999px; }
+.tl-track .ev { position: absolute; transform: translateX(-50%); border-radius: 50%; }
+.tl-track .ev.feed { top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--feed); box-shadow: 0 0 0 2px var(--surface); z-index: 2; }
+.tl-track .ev.pee { width: 7px; height: 7px; bottom: 1px; background: var(--pee); }
+.tl-track .ev.poop { width: 8px; height: 8px; top: 0; background: var(--poop); }
+.tl-track .ev.misc { width: 5px; height: 5px; top: 50%; margin-top: -2.5px; background: var(--other); }
 .tl-axis { display: grid; grid-template-columns: 74px 1fr; gap: 10px; font-size: .72rem; color: var(--muted); }
 .tl-axis .ticks { position: relative; height: 16px; }
 .tl-axis .ticks span { position: absolute; transform: translateX(-50%); }
@@ -143,46 +200,60 @@ input[type=file] { display: none; }
 .tl-axis .ticks span:last-child { transform: translateX(-100%); }
 
 /* daily table */
-.tbl-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 560px; }
-th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { font-size: .76rem; color: var(--muted); font-weight: 500; }
+.tbl-wrap { background: var(--surface); border-radius: 24px; overflow-x: auto; box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 580px; }
+th, td { padding: 9px 14px; text-align: left; border-bottom: 2px dotted var(--line); white-space: nowrap; }
+th { font-size: .74rem; color: var(--muted); font-weight: 700; }
 tr:last-child td { border-bottom: 0; }
 td.num { text-align: right; }
 .bar-cell { display: flex; align-items: center; gap: 8px; }
-.bar-cell .b { height: 8px; border-radius: 4px; flex: 0 0 auto; }
+.bar-cell .b { height: 10px; border-radius: 999px; flex: 0 0 auto; }
 .bar-cell .n { min-width: 4.5em; text-align: right; }
-.partial { color: var(--muted); font-size: .74rem; margin-left: 4px; }
+.partial { color: var(--muted); font-size: .7rem; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--other-bg); }
 
 /* bottom */
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 30px; align-items: start; }
 .split .section { align-content: start; }
 @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
-.measures { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; display: grid; }
-.measure { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.measures { background: var(--surface); border-radius: 24px; display: grid; box-shadow: var(--shadow); overflow: hidden; }
+.measure { display: flex; justify-content: space-between; gap: 10px; padding: 12px 18px; border-bottom: 2px dotted var(--line); }
 .measure:last-child { border-bottom: 0; }
-.measure .k { color: var(--muted); font-size: .85rem; }
-.measure .v { font-weight: 700; text-align: right; }
-.measure .v small { display: block; font-weight: 400; color: var(--muted); font-size: .75rem; }
-.log { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; }
-.log li { display: grid; grid-template-columns: 52px 92px minmax(0, 1fr); gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); align-items: baseline; }
+.measure .k { color: var(--muted); font-size: .85rem; font-weight: 700; }
+.measure .v { font-weight: 700; text-align: right; font-family: var(--font-display); font-size: 1.05rem; }
+.measure .v small { display: block; font-weight: 500; color: var(--muted); font-size: .72rem; font-family: var(--font-body); }
+.log { background: var(--surface); border-radius: 24px; list-style: none; margin: 0; padding: 0; max-height: 540px; overflow-y: auto; box-shadow: var(--shadow); }
+.log li { display: grid; grid-template-columns: 50px 104px minmax(0, 1fr); gap: 10px; padding: 8px 16px; border-bottom: 2px dotted var(--line); align-items: baseline; }
 .log li:last-child { border-bottom: 0; }
-.log .t { color: var(--muted); font-size: .84rem; }
-.log .ty { font-weight: 500; display: flex; align-items: center; gap: 6px; }
-.log .ty i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
-.log .d { font-size: .86rem; overflow-wrap: anywhere; }
+.log .t { color: var(--muted); font-size: .82rem; }
+.log .ty { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.log .ty i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font-size: .85rem; }
+.log .d { font-size: .85rem; overflow-wrap: anywhere; font-weight: 400; }
 .log .memo { display: block; color: var(--muted); white-space: pre-wrap; }
-.log .daysep { display: block; padding: 6px 14px; background: var(--bg); font-size: .78rem; color: var(--muted); font-weight: 700; }
-.empty { color: var(--muted); padding: 14px 16px; font-size: .88rem; }
-footer { color: var(--muted); font-size: .78rem; display: grid; gap: 4px; }
-@media (prefers-reduced-motion: no-preference) { .tile, .total { transition: background .2s; } }
+.log .daysep { display: block; padding: 6px 16px; background: var(--bg); font-size: .78rem; color: var(--muted); font-weight: 700; }
+.empty { color: var(--muted); padding: 14px 18px; font-size: .88rem; }
+footer { color: var(--muted); font-size: .76rem; display: grid; gap: 4px; font-weight: 400; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hello-line .wave { animation: wave 2.4s ease-in-out 0.3s 2; }
+  .tile .zzz span { animation: zz 2.6s ease-in-out infinite; }
+  .tile .zzz span:nth-child(2) { animation-delay: .4s; }
+  .tile .zzz span:nth-child(3) { animation-delay: .8s; }
+  .tile .ring .prog { transition: stroke-dashoffset .8s ease; }
+  .pop { animation: pop .45s cubic-bezier(.3,1.6,.5,1) both; }
+}
+@keyframes wave { 0%,100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-8deg); } 60% { transform: rotate(10deg); } }
+@keyframes zz { 0%,100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(-5px); opacity: .45; } }
+@keyframes pop { from { transform: scale(.94); } to { transform: scale(1); } }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header class="top">
-    <h1>ぴよログ ダッシュボード</h1>
+    <div class="hello">
+      <h1>ぴよログ ダッシュボード</h1>
+      <div class="hello-line" id="hello">こんにちは <span class="wave">👋</span></div>
+    </div>
     <div class="meta">
       <span id="status" class="chip">未接続</span>
       <button id="refreshBtn" type="button" disabled>更新</button>
@@ -213,31 +284,31 @@ footer { color: var(--muted); font-size: .78rem; display: grid; gap: 4px; }
   </section>
 
   <section class="section">
-    <div class="section-head"><h2>いま</h2><span class="sub" id="nowAt"></span></div>
+    <div class="section-head"><h2><span class="ic" aria-hidden="true">⏱️</span>いま</h2><span class="sub" id="nowAt"></span></div>
     <div class="tiles" id="tiles"></div>
   </section>
 
   <section class="section">
-    <div class="section-head"><h2>直近24時間</h2><span class="sub">データ生成時刻からさかのぼって集計</span></div>
+    <div class="section-head"><h2><span class="ic" aria-hidden="true">🗓️</span>直近24時間</h2><span class="sub">データ生成時刻からさかのぼって集計</span></div>
     <div class="totals" id="totals"></div>
   </section>
 
   <section class="section">
     <div class="section-head">
-      <h2>タイムライン</h2>
+      <h2><span class="ic" aria-hidden="true">🌈</span>タイムライン</h2>
       <div class="legend">
-        <span><i style="background:var(--sleep)"></i>ねんね</span>
+        <span><i class="bar" style="background:var(--sleep)"></i>ねんね</span>
         <span><i style="background:var(--feed)"></i>授乳・ミルク</span>
-        <span><i style="background:var(--pee);border-radius:50%"></i>おしっこ</span>
-        <span><i style="background:var(--poop);border-radius:50%"></i>うんち</span>
-        <span><i style="background:var(--other);border-radius:50%"></i>その他</span>
+        <span><i style="background:var(--pee)"></i>おしっこ</span>
+        <span><i style="background:var(--poop)"></i>うんち</span>
+        <span><i style="background:var(--other)"></i>その他</span>
       </div>
     </div>
     <div class="tl"><div class="tl-inner" id="timeline"></div></div>
   </section>
 
   <section class="section">
-    <div class="section-head"><h2>日別の集計</h2><span class="sub">斜線の日は取得期間の途中から</span></div>
+    <div class="section-head"><h2><span class="ic" aria-hidden="true">📊</span>日別の集計</h2><span class="sub">斜線の日は取得期間の途中から</span></div>
     <div class="tbl-wrap"><table>
       <thead><tr><th>日付</th><th>ミルク・母乳量</th><th>授乳回数</th><th>母乳時間</th><th>睡眠</th><th>おしっこ</th><th>うんち</th></tr></thead>
       <tbody id="daily"></tbody>
@@ -245,18 +316,18 @@ footer { color: var(--muted); font-size: .78rem; display: grid; gap: 4px; }
   </section>
 
   <section class="section">
-    <div class="section-head"><h2>体重の増え方（1日あたり）</h2><span class="sub" id="weightBase"></span></div>
+    <div class="section-head"><h2><span class="ic" aria-hidden="true">🌱</span>体重の増え方（1日あたり）</h2><span class="sub" id="weightBase"></span></div>
     <div class="tiles wg" id="weightGain"></div>
     <p class="sub" style="margin:0">最新の体重と、それぞれの日数前に最も近い体重の記録を比べ、実際の日数で割っています。取得期間が7日なら7日分まで、28日なら28日分まで計算できます。</p>
   </section>
 
   <div class="split">
     <section class="section">
-      <h2>最新の計測</h2>
+      <h2><span class="ic" aria-hidden="true">📏</span>最新の計測</h2>
       <div class="measures" id="measures"></div>
     </section>
     <section class="section">
-      <h2>最近の記録</h2>
+      <h2><span class="ic" aria-hidden="true">📝</span>最近の記録</h2>
       <ul class="log" id="log"></ul>
     </section>
   </div>
@@ -319,6 +390,7 @@ const ago = (t, now) => {
   if (ms < MIN) return "たった今";
   return dur(ms) + "前";
 };
+const agoParts = (t, now) => (now - t < MIN ? ["たった今", ""] : [dur(now - t), "前"]);
 const num = (v, d = 0) => Number(v).toLocaleString("ja-JP", { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
@@ -367,12 +439,47 @@ function analyze(feed) {
 }
 
 // ---------- 描画 ----------
-function tile(color, label, big, unit, detail) {
-  const t = el("div", "tile");
-  const l = el("div", "label"); const i = el("i"); i.style.background = color; l.append(i, label);
+const ICONS = {
+  BreastFeeding: "🤱", Formula: "🍼", ExpressedBreastMilk: "🍼", Pumping: "🥛", Sleep: "😴", WakeUp: "☀️",
+  Pee: "💧", Poop: "💩", Temperature: "🌡️", Height: "📏", Weight: "⚖️", Head: "📐", Chest: "📐", Foot: "🦶",
+  Solid: "🥣", Snack: "🍪", Meal: "🍚", Drink: "🧃", Cough: "😷", Vomiting: "🤢", Rash: "🔴", Injury: "🩹",
+  Bath: "🛁", Medicine: "💊", Hospital: "🏥", Walking: "🚶", Vaccine: "💉", Teeth: "🦷", Milestone: "🎉",
+  Other: "✨", Memo: "📝"
+};
+const iconOf = (type) => ICONS[type] || (/^Custom/.test(type) ? "⭐" : "✨");
+const toneOf = (color) => { const m = /--([a-z]+)/.exec(color || ""); return m ? m[1] : "other"; };
+
+let popOnce = false;
+function tile(color, label, big, unit, detail, icon) {
+  const t = el("div", "tile" + (popOnce ? " pop" : "") + " tone-" + toneOf(color));
+  const ic = el("div", "icon", icon || "✨"); ic.setAttribute("aria-hidden", "true");
   const b = el("div", "big", big); if (unit) b.append(el("small", null, unit));
-  t.append(l, b, el("div", "detail", detail || ""));
+  t.append(ic, el("div", "label", label), b, el("div", "detail", detail || ""));
   return t;
+}
+
+function ring(progress) {
+  const NS = "http://www.w3.org/2000/svg", C = 2 * Math.PI * 19;
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 46 46"); svg.setAttribute("class", "ring");
+  svg.setAttribute("aria-hidden", "true");
+  for (const cls of ["track", "prog"]) {
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", "23"); c.setAttribute("cy", "23"); c.setAttribute("r", "19"); c.setAttribute("class", cls);
+    if (cls === "prog") { c.setAttribute("stroke-dasharray", C.toFixed(2)); c.setAttribute("stroke-dashoffset", (C * (1 - Math.min(1, Math.max(0, progress)))).toFixed(2)); }
+    svg.append(c);
+  }
+  return svg;
+}
+
+function setHello(sleeping) {
+  const h = new Date().getHours();
+  const [text, emoji] = sleeping ? ["すやすや ねんね中", "🌙"]
+    : h >= 5 && h < 10 ? ["おはよう！", "☀️"]
+    : h >= 10 && h < 17 ? ["こんにちは！", "👋"]
+    : h >= 17 && h < 22 ? ["こんばんは！", "🌆"]
+    : ["夜中もおつかれさま", "🌟"];
+  const box = $("hello"); box.replaceChildren(text + " ");
+  box.append(el("span", "wave", emoji));
 }
 
 function feedDetail(r) {
@@ -412,8 +519,8 @@ function renderNow(a) {
   // 授乳
   const lf = a.feeds[a.feeds.length - 1];
   box.append(lf
-    ? tile("var(--feed)", "前回の授乳", ago(lf.t, now), "", hm(lf.t) + " " + LABELS[lf.type] + (feedDetail(lf) ? "　" + feedDetail(lf) : ""))
-    : tile("var(--feed)", "前回の授乳", "—", "", "期間内に記録がありません"));
+    ? tile("var(--feed)", "前回の授乳", ...agoParts(lf.t, now), hm(lf.t) + " " + LABELS[lf.type] + (feedDetail(lf) ? "　" + feedDetail(lf) : ""), iconOf(lf.type))
+    : tile("var(--feed)", "前回の授乳", "—", "", "期間内に記録がありません", "🍼"));
 
   // 次の授乳の目安：直近24時間の平均間隔
   const recent = a.feeds.filter((r) => r.t >= a.generated - DAY);
@@ -422,26 +529,35 @@ function renderNow(a) {
     const avg = gaps.reduce((x, y) => x + y, 0) / gaps.length;
     const next = lf.t + avg;
     const diff = next - now;
-    box.append(tile("var(--feed)", "次の授乳の目安", hm(next), "",
-      (diff >= 0 ? "あと" + dur(diff) : dur(-diff) + "過ぎ") + "（平均間隔 " + dur(avg) + "）"));
+    const nt = tile("var(--feed)", "次の授乳の目安", hm(next), "",
+      (diff >= 0 ? "あと" + dur(diff) : dur(-diff) + "過ぎ") + "（平均間隔 " + dur(avg) + "）", "⏰");
+    nt.classList.add("with-ring"); nt.append(ring((now - lf.t) / avg));
+    box.append(nt);
   } else {
-    box.append(tile("var(--feed)", "次の授乳の目安", "—", "", "直近24時間に3回以上の授乳記録が必要です"));
+    box.append(tile("var(--feed)", "次の授乳の目安", "—", "", "直近24時間に3回以上の授乳記録が必要です", "⏰"));
   }
 
   // 睡眠状態
   const ls = a.sleeps[a.sleeps.length - 1];
   const lw = a.last((r) => r.type === "WakeUp");
-  if (ls && ls.ongoing) box.append(tile("var(--sleep)", "ねんね中", dur(now - ls.s), "", hm(ls.s) + " から"));
-  else if (lw) box.append(tile("var(--sleep)", "起きてから", dur(now - lw.t), "", hm(lw.t) + " に起きた" + (ls && !ls.cut ? "（" + dur(ls.e - ls.s) + "寝た）" : "")));
-  else box.append(tile("var(--sleep)", "睡眠", "—", "", "期間内に記録がありません"));
+  const sleeping = !!(ls && ls.ongoing);
+  setHello(sleeping);
+  if (sleeping) {
+    const st = tile("var(--sleep)", "ねんね中", dur(now - ls.s), "", hm(ls.s) + " から", "😴");
+    st.classList.add("sleeping");
+    const z = el("div", "zzz"); z.setAttribute("aria-hidden", "true"); z.append(el("span", null, "z"), el("span", null, "z"), el("span", null, "Z"));
+    st.append(z); box.append(st);
+  }
+  else if (lw) box.append(tile("var(--sleep)", "起きてから", dur(now - lw.t), "", hm(lw.t) + " に起きた" + (ls && !ls.cut ? "（" + dur(ls.e - ls.s) + "寝た）" : ""), "☀️"));
+  else box.append(tile("var(--sleep)", "睡眠", "—", "", "期間内に記録がありません", "🌙"));
 
   // おむつ
   const lp = a.last((r) => r.type === "Pee"), lpo = a.last((r) => r.type === "Poop");
   const lastDiaper = [lp, lpo].filter(Boolean).sort((x, y) => y.t - x.t)[0];
   box.append(lastDiaper
-    ? tile("var(--poop)", "前回のおむつ", ago(lastDiaper.t, now), "",
-        "おしっこ " + (lp ? hm(lp.t) : "—") + "　うんち " + (lpo ? md(lpo.t) + " " + hm(lpo.t) : "—"))
-    : tile("var(--poop)", "前回のおむつ", "—", "", "期間内に記録がありません"));
+    ? tile(lastDiaper.type === "Pee" ? "var(--pee)" : "var(--poop)", "前回のおむつ", ...agoParts(lastDiaper.t, now),
+        "おしっこ " + (lp ? hm(lp.t) : "—") + "　うんち " + (lpo ? md(lpo.t) + " " + hm(lpo.t) : "—"), iconOf(lastDiaper.type))
+    : tile("var(--poop)", "前回のおむつ", "—", "", "期間内に記録がありません", "🧷"));
 }
 
 function renderTotals(a) {
@@ -452,17 +568,21 @@ function renderTotals(a) {
   const bs = feeds.reduce((x, r) => x + breastSec(r), 0);
   const sl = a.sleeps.reduce((x, sp) => x + overlap(sp.s, sp.e, s, e), 0);
   const items = [
-    ["ミルク・母乳量", num(ml), "ml"],
-    ["授乳回数", num(feeds.length), "回"],
-    ["母乳時間", num(bs / 60), "分"],
-    ["睡眠", dur(sl), ""],
-    ["おしっこ", num(in24.filter((r) => r.type === "Pee").length), "回"],
-    ["うんち", num(in24.filter((r) => r.type === "Poop").length), "回"]
+    ["ミルク・母乳量", num(ml), "ml", "feed", "🍼"],
+    ["授乳回数", num(feeds.length), "回", "feed", "🤱"],
+    ["母乳時間", num(bs / 60), "分", "feed", "⏳"],
+    ["睡眠", dur(sl), "", "sleep", "😴"],
+    ["おしっこ", num(in24.filter((r) => r.type === "Pee").length), "回", "pee", "💧"],
+    ["うんち", num(in24.filter((r) => r.type === "Poop").length), "回", "poop", "💩"]
   ];
   const box = $("totals"); box.replaceChildren();
-  for (const [k, v, u] of items) {
-    const d = el("div", "total"); d.append(el("div", "k", k));
-    const vv = el("div", "v", v); if (u) vv.append(el("small", null, u)); d.append(vv);
+  for (const [k, v, u, tone, icon] of items) {
+    const d = el("div", "total pop tone-" + tone);
+    const ti = el("div", "ti", icon); ti.setAttribute("aria-hidden", "true");
+    const txt = el("div"); txt.style.minWidth = "0";
+    const vv = el("div", "v", v); if (u) vv.append(el("small", null, u));
+    txt.append(el("div", "k", k), vv);
+    d.append(ti, txt);
     box.append(d);
   }
 }
@@ -610,7 +730,7 @@ function renderLog(a) {
     const d = startOfDay(r.t);
     if (d !== day) { day = d; const sep = el("li"); sep.style.display = "block"; sep.style.padding = "0"; sep.append(el("span", "daysep", md(d))); ul.append(sep); }
     const li = el("li");
-    const ty = el("span", "ty"); const i = el("i"); i.style.background = colorOf(r.type); ty.append(i, LABELS[r.type] || r.type);
+    const ty = el("span", "ty"); const i = el("i", null, iconOf(r.type)); i.setAttribute("aria-hidden", "true"); i.style.background = "var(--" + toneOf(colorOf(r.type)) + "-bg)"; ty.append(i, LABELS[r.type] || r.type);
     const det = el("span", "d", feedDetail(r));
     if (r.memo) det.append(el("span", "memo", r.memo));
     li.append(el("span", "t", hm(r.t)), ty, det);
@@ -621,7 +741,9 @@ function renderLog(a) {
 let current = null;
 function render() {
   if (!current) return;
+  popOnce = true;
   renderNow(current); renderTotals(current); renderTimeline(current); renderDaily(current); renderWeight(current); renderMeasures(current); renderLog(current);
+  popOnce = false;
   $("rangeInfo").textContent = "取得範囲：" + md(current.from) + " " + hm(current.from) + " 〜 " + md(current.to) + " " + hm(current.to) +
     "（データ生成 " + hm(current.generated) + "・" + current.records.length + "件）";
 }
